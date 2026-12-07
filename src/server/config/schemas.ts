@@ -1,0 +1,54 @@
+import "server-only";
+import * as z from "zod";
+
+import { commonLocalizationConstants } from "../../common/localization/constants";
+
+export const ConfigSchemas = {
+  Config: z
+    .object({
+      apis: z
+        .object({
+          icanhazdadjoke: z
+            .object({
+              host: z.string().default("icanhazdadjoke.com"),
+              path: z.string().nullish(),
+              port: z.coerce.number().min(0).max(65535).nullish(),
+              scheme: z.string().default("https"),
+            })
+            .prefault({}),
+        })
+        .prefault({}),
+      debug: z.stringbool().default(true),
+      identity: z
+        .object({
+          users: z
+            .object({
+              debug: z
+                .object({
+                  id: z.string().default("debug"),
+                })
+                .prefault({}),
+            })
+            .prefault({}),
+        })
+        .prefault({}),
+      localization: z
+        .object({
+          locales: z
+            .object({
+              default: z
+                .enum(commonLocalizationConstants.locales.supported)
+                .default("en"),
+            })
+            .prefault({}),
+        })
+        .prefault({}),
+      server: z
+        .object({
+          host: z.string().default("0.0.0.0"),
+          port: z.coerce.number().min(0).max(65535).default(3000),
+        })
+        .prefault({}),
+    })
+    .prefault({}),
+};
